@@ -95,7 +95,8 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
   <h1>Exame psíquico</h1>
   <span><span class="lbl">Formato</span>
     <span class="seg" id="format"><button data-v="corrido" class="on">Texto corrido</button><button data-v="topicos">Por tópicos</button></span></span>
-  <label class="chk"><input type="checkbox" id="titulo"> Títulos (“Exame do estado mental:”, “Exame físico:”…)</label>
+  <span><span class="lbl">Títulos</span>
+    <span class="seg" id="titulos" title="Por exame: “Exame do estado mental:”, “Exame físico:”… · Exame pericial: um título só para estado mental + exame físico"><button data-v="nao">Nenhum</button><button data-v="sep">Por exame</button><button data-v="pericial">Exame pericial</button></span></span>
   <span class="spacer"></span>
   <button class="btn" id="allNormal">Tudo normal</button>
   <button class="btn" id="clearAll">Limpar tudo</button>
@@ -128,7 +129,7 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
     <label class="chk"><input type="checkbox" id="sExNovo" checked> Exame começa em novo campo</label>
     <label class="chk"><input type="checkbox" id="sDepNovo" checked> Texto posterior começa em novo campo</label>
     <label class="chk"><input type="checkbox" id="sReticencias"> Marcar continuação com “...”</label>
-    <span class="lbl">Quebra manual de campo: digite <b>§</b> em qualquer ponto do texto (ou uma linha só com <b>//</b>).</span>
+    <span class="lbl">Quebra manual de campo: digite <b>//</b> separado por espaços ou numa linha própria (o “§” é tratado como texto normal).</span>
   </div>
   <div class="siass-stats" id="sStats"></div>
   <div id="sBlocos" class="siass-blocos"></div>
@@ -635,26 +636,31 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 /* ---------- página avulsa ---------- */
 const st = EXPSI.novoEstado();
-const prefs = { format:'corrido', titulo:false };
-try { const p = JSON.parse(localStorage.getItem('exPsiqPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo; } catch (e) {}
+const prefs = { format:'corrido', titulo:'nao' };  // titulo: 'nao' | 'sep' | 'pericial'
+try { const p = JSON.parse(localStorage.getItem('exPsiqPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; } catch (e) {}
 function savePrefs(){ try { localStorage.setItem('exPsiqPrefs', JSON.stringify(prefs)); } catch (e) {} }
 
 function render(){
   const psi = [EXPSI.textoModalidade(st), EXPSI.textoPsiquico(st, prefs.format)].filter(Boolean).join(prefs.format === 'topicos' ? '\n' : ' ');
   const fis = EXPSI.textoFisico(st), comp = EXPSI.textoCompl(st, false);
-  const blocos = [];
-  if (prefs.titulo) {
-    if (psi) blocos.push('Exame do estado mental:' + (prefs.format === 'topicos' ? '\n' : ' ') + psi);
+  const top = prefs.format === 'topicos', blocos = [];
+  if (prefs.titulo === 'pericial') {
+    // "Exame pericial:" engloba estado mental + exame físico; complementares com título próprio
+    const corpo = [psi, fis ? (top ? 'Exame físico: ' : '') + fis : ''].filter(Boolean).join(top ? '\n' : ' ');
+    if (corpo) blocos.push('Exame pericial:' + (top ? '\n' : ' ') + corpo);
+    if (comp) blocos.push('Exames complementares: ' + comp);
+  } else if (prefs.titulo === 'sep') {
+    if (psi) blocos.push('Exame do estado mental:' + (top ? '\n' : ' ') + psi);
     if (fis) blocos.push('Exame físico: ' + fis);
     if (comp) blocos.push('Exames complementares: ' + comp);
   } else {
     if (psi) blocos.push(psi);
-    if (fis) blocos.push((prefs.format === 'topicos' ? 'Exame físico: ' : '') + fis);
-    if (comp) blocos.push((prefs.format === 'topicos' ? 'Exames complementares: ' : '') + comp);
+    if (fis) blocos.push((top ? 'Exame físico: ' : '') + fis);
+    if (comp) blocos.push((top ? 'Exames complementares: ' : '') + comp);
   }
-  const txt = prefs.format === 'topicos' ? blocos.join('\n') : (prefs.titulo ? blocos.join('\n\n') : blocos.join(' '));
-  // "§" (quebra de campo para o SIASS) não aparece no texto copiado; vai só para a divisão
-  const limpo = txt.replace(/[ \t]*§\.?[ \t]*/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
+  const txt = top ? blocos.join('\n') : (prefs.titulo !== 'nao' ? blocos.join('\n\n') : blocos.join(' '));
+  // "//" (quebra de campo para o SIASS) não aparece no texto copiado; vai só para a divisão
+  const limpo = txt.replace(/(^|\s)\/\/\.?(?=\s|$)/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
   document.getElementById('out').textContent = limpo;
   document.getElementById('count').textContent = limpo.length.toLocaleString('pt-BR') + ' caracteres';
   if (typeof sEstado !== 'undefined') { sEstado.textoExame = txt; siassRender(); }
@@ -679,8 +685,11 @@ fmtEl.querySelectorAll('button').forEach(b => {
   b.classList.toggle('on', b.dataset.v === prefs.format);
   b.onclick = () => { fmtEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); prefs.format = b.dataset.v; savePrefs(); render(); };
 });
-const tit = document.getElementById('titulo'); tit.checked = prefs.titulo;
-tit.onchange = () => { prefs.titulo = tit.checked; savePrefs(); render(); };
+const titEl = document.getElementById('titulos');
+titEl.querySelectorAll('button').forEach(b => {
+  b.classList.toggle('on', b.dataset.v === prefs.titulo);
+  b.onclick = () => { titEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); prefs.titulo = b.dataset.v; savePrefs(); render(); };
+});
 document.getElementById('allNormal').onclick = () => { EXPSI.tudoNormal(st); EXPSI.repintar(); render(); };
 document.getElementById('clearAll').onclick = () => { EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); };
 document.getElementById('copy').onclick = copy;
@@ -688,14 +697,15 @@ document.getElementById('fab').onclick = copy;
 
 /* ════════════════════════════════════════════════════════════════════════
    DIVISÃO PARA O SIASS (funções do divisor-texto, integradas)
-   Texto = antes + exame + depois. Quebras forçadas: "§" em qualquer ponto ou uma linha só
-   com "//" (as caixas "começa em novo campo" inserem a quebra sozinhas). Cada trecho é
+   Texto = antes + exame + depois. Quebra forçada: "//" como palavra isolada (entre espaços ou
+   numa linha própria) — nunca casa "https://"; "§" é texto comum (textos periciais) (as caixas "começa em novo campo" inserem a quebra sozinhas). Cada trecho é
    dividido pelo limite do bloco (régua) sem cortar palavra; cada bloco vai para um campo.
    ════════════════════════════════════════════════════════════════════════ */
 const SIASS_FIELDS = [
   { v:'', l:'— não exportar —', lim:null },
   { v:'descAnamnese', l:'Anamnese', lim:1200 },
-  { v:'descEvolucaoAnamnese', l:'Evolução da Anamnese', lim:1200 },
+  // descEvolucaoAnamnese fica de fora: o campo existe no formulário (o bookmarklet colaria),
+  // mas não aparece na tela do SIASS — texto colado ali se perde.
   { v:'descExameFisico', l:'Exame Físico / Clínico', lim:600 },
   { v:'resultadoExame', l:'Resultado do Exame', lim:600 },
   { v:'observacoesExame', l:'Observações Adicionais', lim:600 },
@@ -703,9 +713,9 @@ const SIASS_FIELDS = [
 ];
 // Campo e limite pela POSIÇÃO do bloco (como no divisor-texto): 1 Anamnese, 2 Exame Físico,
 // 3 Resultado, 4 Observações (a 1ª tela do SIASS); depois alterna Resultado/Observações.
-// As quebras (§, // e as caixas "começa em novo campo") só fazem o trecho começar no bloco seguinte.
+// As quebras (// e as caixas "começa em novo campo") só fazem o trecho começar no bloco seguinte.
 const SIASS_DEF_FIELDS = ['descAnamnese','descExameFisico','resultadoExame','observacoesExame'];
-const SIASS_QUEBRA = /\s*(?:§\.?|(?:^|\n)[ \t]*\/\/[ \t]*(?=\n|$))\s*/g;
+const SIASS_QUEBRA = /(?:^|\s+)\/\/\.?(?=\s|$)\s*/g;
 const sEstado = { tam:[], campo:[], textoExame:'' };
 const sLimDe = v => { const f = SIASS_FIELDS.find(x => x.v === v); return f && f.lim ? f.lim : null; };
 function sCampo(i){ if (sEstado.campo[i] != null) return sEstado.campo[i]; return i < 4 ? SIASS_DEF_FIELDS[i] : ((i - 4) % 2 === 0 ? 'resultadoExame' : 'observacoesExame'); }
