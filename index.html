@@ -51,6 +51,35 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #fab{display:none}
+/* ── Divisão para o SIASS ── */
+.siass{max-width:1440px;margin:0 auto 40px;padding:0 20px}
+.siass-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.siass-head h2{font-size:15px;margin:0;color:#1a5c4a}
+.siass-in{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.siass-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500}
+.siass-in small{font-weight:400;color:var(--mute)}
+.siass-in textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.siass-opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
+.siass-stats{font-size:12px;color:var(--mute);margin-bottom:8px}
+.siass-blocos{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.sb{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.sb-hd{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f6f5f0;border-bottom:1px solid var(--line);font-size:12px}
+.sb-hd b{font-size:11px;background:#e0f2ec;color:#1a5c4a;border-radius:99px;padding:2px 8px}
+.sb-bar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.sb-bar i{display:block;height:100%;background:#1a5c4a}
+.sb-bar.over i{background:#b45309}
+.sb-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+.sb-row input[type=range]{flex:1}
+.sb-row select{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;color:#1a5c4a;background:#fff}
+.sb-warn{color:#b45309;background:#fef3c7;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.sb-body{padding:8px 10px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;max-height:150px;overflow:auto}
+.sb-forcada{font-size:10.5px;color:#5c56b0;background:#eeecfc;border-radius:4px;padding:1px 6px}
+.siass-bm{margin-top:12px;border:1.5px dashed #a7d9c8;background:#e0f2ec;border-radius:12px;padding:12px}
+#sBms{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.bm-z{background:#fff;border:1px solid #a7d9c8;border-radius:10px;padding:10px 12px;font-size:12px}
+.bm-z p{margin:0 0 6px;color:var(--mute)}
+.bm-link{display:inline-block;background:#1a5c4a;color:#fff;text-decoration:none;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:500;cursor:grab}
+@media(max-width:960px){.siass-in{grid-template-columns:1fr}}
+
 @media(max-width:960px){
  main{grid-template-columns:1fr;padding:12px}
  aside{position:static}
@@ -84,6 +113,30 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
     <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sem alteração</span><span><span class="dot" style="background:var(--alt)"></span>alterado</span><span>Clique de novo para desmarcar.</span></div>
   </aside>
 </main>
+<section class="siass" id="siass">
+  <div class="siass-head">
+    <h2>🏥 Divisão para o SIASS</h2>
+    <span class="lbl">Texto anterior + exame + texto posterior → blocos no limite de cada campo → bookmarklets que colam no formulário.</span>
+  </div>
+  <div class="siass-in">
+    <label><span>Texto antes do exame <small>anamnese / evolução (opcional)</small></span>
+      <textarea id="sTxtAntes" rows="4" placeholder="Cole aqui a anamnese ou evolução…"></textarea></label>
+    <label><span>Texto depois do exame <small>conduta / observações (opcional)</small></span>
+      <textarea id="sTxtDepois" rows="3" placeholder="Opcional…"></textarea></label>
+  </div>
+  <div class="siass-opts">
+    <label class="chk"><input type="checkbox" id="sExNovo" checked> Exame começa em novo campo</label>
+    <label class="chk"><input type="checkbox" id="sDepNovo" checked> Texto posterior começa em novo campo</label>
+    <label class="chk"><input type="checkbox" id="sReticencias"> Marcar continuação com “...”</label>
+    <span class="lbl">Quebra manual de campo: digite <b>§</b> em qualquer ponto do texto (ou uma linha só com <b>//</b>).</span>
+  </div>
+  <div class="siass-stats" id="sStats"></div>
+  <div id="sBlocos" class="siass-blocos"></div>
+  <div class="siass-bm">
+    <div id="sBms"></div>
+    <p class="lbl">⟳ Os bookmarklets se atualizam a cada mudança. Arraste para a barra de favoritos e clique com o formulário do SIASS aberto. Nenhum bookmarklet envia o formulário — revise e clique em Gravar.</p>
+  </div>
+</section>
 <button class="btn primary" id="fab">Copiar texto</button>
 <div id="toast"></div>
 
@@ -116,7 +169,7 @@ const SECTIONS = [
    { id:'rapp', label:'Rapport', type:'single', opts:[ o('Bom','estabelecendo bom rapport',N), o('Difícil','com dificuldade no estabelecimento de rapport') ]},
  ]},
  { id:'cons', title:'Consciência e orientação', sep:', ', groups:[
-   { id:'nivel', label:'Nível de consciência', type:'single', opts:[ o('Vígil','vígil',N), o('Hipervígil','hipervígil'), o('Sonolent@','sonolent@'), o('Obnubilad@','obnubilad@'), o('Torporos@','torporos@') ]},
+   { id:'nivel', label:'Nível de consciência', type:'single', opts:[ o('Consciência clara','consciência clara',N), o('Hiperalerta','hiperalerta'), o('Sonolent@','sonolent@'), o('Obnubilad@','obnubilad@'), o('Torporos@','torporos@') ]},
    { id:'ori', label:'Orientação', type:'multi', opts:[ o('Orientad@ auto e alopsiquicamente','orientad@ auto e alopsiquicamente',N), o('Parcialmente desorientad@ no tempo','parcialmente desorientad@ no tempo'), o('Desorientad@ no tempo','desorientad@ no tempo'), o('Desorientad@ no espaço','desorientad@ no espaço'), o('Desorientad@ quanto a si','desorientad@ quanto à própria identidade') ]},
  ]},
  { id:'aten', title:'Atenção', lead:'Atenção', groups:[
@@ -181,6 +234,18 @@ const FISICO = { id:'fis', title:'Exame físico', groups:[
   { id:'ach', label:'Ectoscopia', type:'multi', opts:[ o('Corad@','corad@',N), o('Hidratad@','hidratad@',N), o('Anictéric@','anictéric@',N), o('Acianótic@','acianótic@',N), o('Afebril','afebril',N), o('Eupneic@','eupneic@',N),
       o('Hipocorad@','hipocorad@'), o('Desidratad@','desidratad@'), o('Ictéric@','ictéric@'), o('Febril','febril'), o('Dispneic@','dispneic@'), o('Sudoreic@','sudoreic@'), o('Tremor fino','com tremor fino de extremidades') ]},
 ]};
+const EXAMES_GRUPOS = [
+  ['Gerais', ['hemograma','ferritina','PCR','VHS','EAS']],
+  ['Metabolismo', ['glicemia de jejum','HbA1c','insulina','colesterol total','LDL','HDL','triglicérides','ácido úrico']],
+  ['Renal e íons', ['creatinina','ureia','sódio','potássio','cálcio','magnésio']],
+  ['Hepático', ['TGO','TGP','GGT','fosfatase alcalina','bilirrubinas','albumina']],
+  ['Vitaminas', ['vitamina B12','vitamina D','ácido fólico']],
+  ['Endócrino', ['TSH','T4 livre','prolactina','cortisol','beta-HCG','testosterona']],
+  ['Nível sérico', ['litemia','valproato sérico','carbamazepina sérica','clozapina sérica']],
+  ['Cardio e neuro', ['ECG','EEG','ressonância de crânio','tomografia de crânio','polissonografia']],
+  ['Toxicológico e sorologias', ['exame toxicológico','HIV','sífilis','hepatite B','hepatite C']],
+];
+const EXAMES_COMUNS = EXAMES_GRUPOS.reduce((a, g) => a.concat(g[1]), []);
 const VITAIS = [
   { id:'pa', label:'PA', un:'mmHg', ph:'120/80', txt:v=>'PA '+v+' mmHg' },
   { id:'fc', label:'FC', un:'bpm', ph:'72', txt:v=>'FC '+v+' bpm' },
@@ -196,7 +261,7 @@ function sentence(s){ s = (s || '').trim(); if (!s) return ''; s = cap(s); if (!
 const num = s => { const x = parseFloat(String(s || '').replace(',', '.')); return isFinite(x) ? x : null; };
 
 function novoEstado(){
-  const st = { fem:false, modal:'presencial', sel:{}, free:{}, off:{}, fis:{ sel:{}, v:{}, free:'', off:false }, compl:[] };
+  const st = { fem:false, modal:'presencial', sel:{}, q:{}, free:{}, off:{}, fis:{ sel:{}, v:{}, free:'', off:false }, compl:[], complData:'' };
   SECTIONS.forEach(s => { st.sel[s.id] = {}; s.groups.forEach(g => st.sel[s.id][g.id] = []); st.free[s.id] = ''; st.off[s.id] = false; });
   FISICO.groups.forEach(g => st.fis.sel[g.id] = []);
   return st;
@@ -209,17 +274,29 @@ function normalizar(st){
   SECTIONS.forEach(s => { out.sel[s.id] = {}; s.groups.forEach(g => { const a = st.sel && st.sel[s.id] && st.sel[s.id][g.id]; out.sel[s.id][g.id] = Array.isArray(a) ? a.slice() : []; }); });
   const f = st.fis || {}; out.fis = { sel:{}, v:Object.assign({}, f.v || {}), free:f.free || '', off:!!f.off };
   FISICO.groups.forEach(g => { const a = f.sel && f.sel[g.id]; out.fis.sel[g.id] = Array.isArray(a) ? a.slice() : []; });
-  out.compl = Array.isArray(st.compl) ? st.compl.map(r => Object.assign({ data:'', exame:'', resultado:'', prev:false, imp:true }, r)) : [];
+  out.q = Object.assign({}, st.q || {});
+  out.compl = Array.isArray(st.compl) ? st.compl.map(r => Object.assign({ data:'', exame:'', resultado:'', prev:false, imp:true, alt:false }, r)) : [];
   return out;
 }
 
 function G(st, s){ return s.replace(/\{([^|}]*)\|([^}]*)\}/g, (m, a, b) => st.fem ? b : a).replace(/@/g, st.fem ? 'a' : 'o'); }
-const chosenIn = (selArr, g) => selArr.slice().sort((a, b) => a - b).map(i => g.opts[i]).filter(Boolean);
-const chosen = (st, sec, g) => chosenIn(st.sel[sec.id][g.id], g);
+const chosenIn = (selArr, g, qOf) => selArr.slice().sort((a, b) => a - b).filter(i => g.opts[i]).map(i => { const q = qOf ? qOf(i) : null; return q ? Object.assign({}, g.opts[i], { q }) : g.opts[i]; });
+const chosen = (st, sec, g) => chosenIn(st.sel[sec.id][g.id], g, i => (st.q || {})[sec.id + '.' + g.id + '.' + i]);
+/* "deprimido" → "levemente/significativamente deprimido"; "com agitação" → "com leve/importante agitação";
+   "de curso acelerado" → "de curso levemente acelerado"; demais → ", em grau leve/importante". */
+function qual(f, q){
+  if (!q || !f) return f;
+  const adv = q === 'l' ? 'levemente' : 'significativamente', adj = q === 'l' ? 'leve' : 'importante';
+  if (/^com /.test(f)) return 'com ' + adj + ' ' + f.slice(4);
+  if (!/\s/.test(f)) return adv + ' ' + f;
+  const w = f.split(' ');
+  if (/^(de|em)$/.test(w[0]) && w.length <= 3) { w.splice(w.length - 1, 0, adv); return w.join(' '); }
+  return f + ', em grau ' + adj;
+}
 
 function groupText(sel, g){
   if (!sel.length) return '';
-  const joined = listJoin(sel.map(x => x.f).filter(Boolean)); if (!joined) return '';
+  const joined = listJoin(sel.map(x => qual(x.f, x.q)).filter(Boolean)); if (!joined) return '';
   const abn = sel.some(x => !x.n);
   const w = (abn && g.wrapA) ? g.wrapA : g.wrap;
   return w ? w.replace('%s', joined) : joined;
@@ -230,7 +307,8 @@ const CUSTOM = {
     const names = { imed:'imediata', rec:'recente', rem:'remota' }, by = new Map();
     ['imed','rec','rem'].forEach(k => { const s = get(k); if (!s.length) return; const f = s[0].f; if (!by.has(f)) by.set(f, []); by.get(f).push(names[k]); });
     const plural = f => f.split(' ').map((w, i, a) => i === a.length - 1 ? w + 's' : w).join(' ');
-    let t = [...by].map(([f, ns]) => ns.length > 1 ? 'memórias ' + listJoin(ns) + ' ' + plural(f) : 'memória ' + ns[0] + ' ' + f).join(', ');
+    const tres = ['imed','rec','rem'].map(k => get(k)[0]);
+    let t = (tres.every(x => x && x.n)) ? 'memória globalmente preservada' : [...by].map(([f, ns]) => ns.length > 1 ? 'memórias ' + listJoin(ns) + ' ' + plural(f) : 'memória ' + ns[0] + ' ' + f).join(', ');
     const ex = get('ex').map(x => x.f);
     if (ex.length) t = t ? t + ', com ' + listJoin(ex) : 'presença de ' + listJoin(ex);
     return sentence(t);
@@ -286,8 +364,8 @@ function textoFisico(st){
   const vs = VITAIS.filter(x => String(st.fis.v[x.id] || '').trim()).map(x => x.txt(String(st.fis.v[x.id]).trim()));
   const i = imc(st);
   if (vs.length) {
-    let t = listJoin(vs.map((s, k) => s));
-    if (i) t += ' (IMC ' + i.toFixed(1).replace('.', ',') + ' kg/m²)';
+    let t = vs.length > 1 ? vs.slice(0, -1).join(', ') + ' e ' + vs[vs.length - 1] : vs[0];
+    if (i) t += ', IMC ' + i.toFixed(1).replace('.', ',') + ' kg/m²';
     parts.push(sentence((tele ? 'Dados referidos: ' : '') + t));
   }
   const f = freeText(st.fis.free); if (f) parts.push(f);
@@ -295,14 +373,22 @@ function textoFisico(st){
   return parts.join(' ');
 }
 /* soNovos: só linhas da consulta atual (sem 'prev'); respeita o "incluir" (imp) de cada linha. */
-function textoCompl(st, soNovos){
+/* opts.negrito: exame alterado em **negrito** (Hub); sem ele, ", alterado" (texto simples). */
+function textoCompl(st, soNovos, opts){
+  opts = opts || {};
   const rows = st.compl.filter(r => (r.exame || r.resultado) && r.imp !== false && !(soNovos && r.prev));
   if (!rows.length) return '';
-  return sentence(rows.map(r => (r.exame || 'exame').trim() + (r.resultado ? ': ' + r.resultado.trim() : '') + (r.data ? ' (' + r.data.trim() + ')' : '')).join('; '));
+  // agrupa por data: "Em 10/11/2026: TSH 2,1 mUI/L, hemograma sem alterações e glicemia de jejum 92 mg/dL."
+  const ordem = [], by = {};
+  rows.forEach(r => { const d = String(r.data || '').trim(); if (!(d in by)) { by[d] = []; ordem.push(d); } const it = (r.exame || 'exame').trim() + (r.resultado ? ' ' + r.resultado.trim() : ''); by[d].push(r.alt ? (opts.negrito ? '**' + it + '**' : it + ', alterado') : it); });
+  const lj = a => a.some(x => /,/.test(x)) && a.length > 1 ? a.slice(0, -1).join('; ') + ' e ' + a[a.length - 1] : listJoin(a);
+  return ordem.map(d => sentence((d ? 'em ' + d + ': ' : '') + lj(by[d]))).join(' ');
 }
 
 /* ---------- ações sobre o estado ---------- */
+function limparQ(st, secId){ Object.keys(st.q || {}).forEach(k => { if (k.indexOf(secId + '.') === 0) delete st.q[k]; }); }
 function setNormalSec(st, sec){
+  limparQ(st, sec.id);
   sec.groups.forEach(g => {
     const set = [];
     if (g.type === 'single') { const i = g.opts.findIndex(x => x.n); if (i >= 0) set.push(i); }
@@ -360,11 +446,17 @@ const CSS = `
 .xp-vit label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--xp-mute)}
 .xp-vit input{width:72px;border:1px solid var(--xp-line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12.5px}
 .xp-imc{font-size:12px;color:var(--xp-ok);font-weight:500;align-self:center}
-.xp-crow{display:grid;grid-template-columns:22px 92px 1fr 1.4fr 22px;gap:5px;align-items:center;margin-top:4px}
+.xp-crow{display:grid;grid-template-columns:22px 92px 1fr 1.4fr auto auto 22px;gap:5px;align-items:center;margin-top:4px}
 .xp-crow input[type=text]{border:1px solid var(--xp-line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12.5px;width:100%}
 .xp-crow.prev input[type=text]{background:#f6f5f0;color:var(--xp-mute)}
 .xp-tag{font-size:10px;color:var(--xp-mute)}
 .xp-collapsed .xp-body{display:none}
+.xp-abas{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.xp-aba{border:1px solid var(--xp-line);background:#f6f5f0;border-radius:6px;padding:3px 9px;font:inherit;font-size:11.5px;cursor:pointer;color:var(--xp-mute)}
+.xp-aba.on{background:var(--xp-ink);color:#fff;border-color:var(--xp-ink)}
+.xp-altbtn.on{background:var(--xp-altbg);border-color:var(--xp-alt);color:var(--xp-alt);font-weight:600}
+.xp-chip.xp-q{border-style:double;border-width:3px}
+.xp-crow.xp-ia{background:#f3effb;border-radius:6px;box-shadow:inset 3px 0 0 #7a5cc4}
 .xp-sum{display:none;font-size:12px;color:var(--xp-mute);line-height:1.45;margin-top:2px}
 .xp-collapsed .xp-sum{display:block}
 .xp-cpt .xp-head h4{cursor:pointer}
@@ -389,13 +481,25 @@ function segUI(label, vals, get, set){
 }
 function changed(repaint){ if (repaint) repintar(); if (_ui.cb) _ui.cb(); }
 
-function chipGroup(body, g, getArr, colapsar){
+function chipGroup(body, g, getArr, qKey){
   const row = el('div', 'xp-grp');
   row.appendChild(el('div', 'xp-gl', g.label + (g.type === 'multi' ? '<small>várias opções</small>' : '')));
   const chips = el('div', 'xp-chips');
   const bs = g.opts.map((opt, i) => { const b = el('button', 'xp-chip ' + (opt.n ? 'n' : 'a')); b.type = 'button';
-    b.onclick = () => { clickIn(getArr(), g, i); changed(true); }; chips.appendChild(b); return b; });
-  function paintG(){ const arr = getArr(); bs.forEach((b, i) => { b.classList.toggle('on', arr.indexOf(i) >= 0); b.textContent = G(_ui.st, g.opts[i].l); }); }
+    if (qKey && !opt.n) b.title = 'Clique de novo para qualificar: leve → significativo → desmarcar';
+    b.onclick = () => {
+      const arr = getArr(), qs = _ui.st.q = _ui.st.q || {}, k = qKey ? qKey(i) : null;
+      if (k && !opt.n && arr.indexOf(i) >= 0) {           // já marcado: cicla o qualificador
+        if (!qs[k]) { qs[k] = 'l'; changed(true); return; }
+        if (qs[k] === 'l') { qs[k] = 's'; changed(true); return; }
+        delete qs[k];
+      }
+      clickIn(arr, g, i);
+      if (qKey) g.opts.forEach((_, j) => { if (arr.indexOf(j) < 0) delete qs[qKey(j)]; });
+      changed(true); };
+    chips.appendChild(b); return b; });
+  const QL = { l:' · leve', s:' · signif.' };
+  function paintG(){ const arr = getArr(), qs = _ui.st.q || {}; bs.forEach((b, i) => { b.classList.toggle('on', arr.indexOf(i) >= 0); const q = qKey ? qs[qKey(i)] : null; b.textContent = G(_ui.st, g.opts[i].l) + (q ? QL[q] : ''); b.classList.toggle('xp-q', !!q); }); }
   _ui.paint.push(paintG);
   row.appendChild(chips); body.appendChild(row);
 }
@@ -432,18 +536,18 @@ function montar(root, st, onChange, opts){
   if (opts.psiquico) {
     const bar2 = el('div', 'xp-bar');
     const bN = el('button', 'xp-mini', 'Exame psíquico: tudo normal'); bN.type = 'button'; bN.onclick = () => { SECTIONS.forEach(s => { setNormalSec(st, s); st.off[s.id] = false; }); changed(true); };
-    const bC = el('button', 'xp-mini', 'Limpar exame psíquico'); bC.type = 'button'; bC.onclick = () => { SECTIONS.forEach(s => { s.groups.forEach(g => st.sel[s.id][g.id] = []); st.free[s.id] = ''; st.off[s.id] = false; }); changed(true); };
+    const bC = el('button', 'xp-mini', 'Limpar exame psíquico'); bC.type = 'button'; bC.onclick = () => { SECTIONS.forEach(s => { s.groups.forEach(g => st.sel[s.id][g.id] = []); st.free[s.id] = ''; st.off[s.id] = false; }); st.q = {}; changed(true); };
     bar2.append(bN, bC); root.appendChild(bar2);
     SECTIONS.forEach(sec => {
       const { card, head, body } = secCard(++n, sec.title, () => ({ txt: st.off[sec.id] ? '(omitida)' : sectionText(st, sec), alt: _algumAlterado(st.sel[sec.id], sec.groups) }));
       if (sec.groups.length) {
         const bNo = el('button', 'xp-mini', 'Normal'); bNo.type = 'button'; bNo.onclick = () => { setNormalSec(st, sec); st.off[sec.id] = false; changed(true); };
-        const bLi = el('button', 'xp-mini', 'Limpar'); bLi.type = 'button'; bLi.onclick = () => { sec.groups.forEach(g => st.sel[sec.id][g.id] = []); changed(true); };
+        const bLi = el('button', 'xp-mini', 'Limpar'); bLi.type = 'button'; bLi.onclick = () => { sec.groups.forEach(g => st.sel[sec.id][g.id] = []); limparQ(st, sec.id); changed(true); };
         const bOm = el('button', 'xp-mini'); bOm.type = 'button'; bOm.onclick = () => { st.off[sec.id] = !st.off[sec.id]; changed(true); };
         _ui.paint.push(() => { bOm.textContent = st.off[sec.id] ? 'Incluir' : 'Omitir'; card.classList.toggle('off', !!st.off[sec.id]); });
         head.append(bNo, bLi, bOm);
       }
-      sec.groups.forEach(g => chipGroup(body, g, () => st.sel[sec.id][g.id]));
+      sec.groups.forEach(g => chipGroup(body, g, () => st.sel[sec.id][g.id], (sec.custom ? null : (i => sec.id + '.' + g.id + '.' + i))));
       const ta = el('textarea', 'xp-free'); ta.rows = 1;
       ta.placeholder = sec.groups.length ? 'Complemento livre (entra ao final desta seção)…' : 'Texto livre…';
       ta.oninput = () => { st.free[sec.id] = ta.value; changed(false); };
@@ -477,22 +581,43 @@ function montar(root, st, onChange, opts){
   }
   if (opts.compl) {
     const { card, head, body } = secCard(++n, 'Exames complementares', () => ({ txt: textoCompl(st, false) }));
-    const bAdd = el('button', 'xp-mini', '+ exame'); bAdd.type = 'button';
-    bAdd.onclick = () => { st.compl.push({ data:'', exame:'', resultado:'', prev:false, imp:true }); changed(true); };
+    const hojeBR = () => { const d = new Date(), z = x => String(x).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); };
+    const novaLinha = (exame) => { st.compl.push({ data: st.complData || '', exame: exame || '', resultado:'', prev:false, imp:true }); _ui.focoCompl = st.compl.length - 1; changed(true); };
+    const bAdd = el('button', 'xp-mini', '+ linha'); bAdd.type = 'button'; bAdd.onclick = () => novaLinha('');
     head.appendChild(bAdd);
+    // data do lote: vale para os próximos exames adicionados (sem redigitar a data)
+    const lote = el('div', 'xp-vit'); const ld = el('label', null, 'Data dos exames'); const li = el('input'); li.type = 'text'; li.placeholder = 'dd/mm/aaaa ou mm/aaaa';
+    li.style.width = '120px'; li.oninput = () => { st.complData = li.value; };
+    const bHoje = el('button', 'xp-mini', 'hoje'); bHoje.type = 'button'; bHoje.onclick = () => { st.complData = hojeBR(); li.value = st.complData; };
+    ld.appendChild(li); lote.append(ld, bHoje); body.appendChild(lote);
+    // exames agrupados por área: abas → chips do grupo
+    const abas = el('div', 'xp-abas'); const chips = el('div', 'xp-chips'); chips.style.margin = '4px 0 6px';
+    const pintaAba = () => { [...abas.children].forEach((b, k) => b.classList.toggle('on', k === (_ui.abaEx || 0)));
+      chips.innerHTML = ''; EXAMES_GRUPOS[_ui.abaEx || 0][1].forEach(x => { const b = el('button', 'xp-chip n', escH(x)); b.type = 'button'; b.onclick = () => novaLinha(x); chips.appendChild(b); }); };
+    EXAMES_GRUPOS.forEach((g, k) => { const b = el('button', 'xp-aba', escH(g[0])); b.type = 'button'; b.onclick = () => { _ui.abaEx = k; pintaAba(); }; abas.appendChild(b); });
+    body.append(abas, chips); pintaAba();
     const list = el('div'); body.appendChild(list);
-    body.appendChild(el('div', 'xp-tag', '☑ = entra no texto. Linhas cinza vieram de registros anteriores.'));
+    body.appendChild(el('div', 'xp-tag', 'Clique no exame → digite só o resultado (ou “normal”). ☑ = entra no texto. Linhas cinza vieram de registros anteriores.'));
     _ui.paint.push(() => {
+      if (li.value !== (st.complData || '')) li.value = st.complData || '';
       list.innerHTML = '';
       st.compl.forEach((r, i) => {
-        const row = el('div', 'xp-crow' + (r.prev ? ' prev' : ''));
-        const ck = el('input'); ck.type = 'checkbox'; ck.checked = r.imp !== false; ck.title = 'Incluir no texto'; ck.onchange = () => { r.imp = ck.checked; changed(false); };
+        const row = el('div', 'xp-crow' + (r.prev ? ' prev' : '') + (r.ia ? ' xp-ia' : ''));
+        const limpaIa = () => { if (r.ia) { delete r.ia; row.classList.remove('xp-ia'); } };
+        const ck = el('input'); ck.type = 'checkbox'; ck.checked = r.imp !== false; ck.title = 'Incluir no texto'; ck.onchange = () => { r.imp = ck.checked; limpaIa(); changed(false); };
         const d = el('input', 'xp-cd'); d.type = 'text'; d.placeholder = 'data'; d.value = r.data || ''; d.oninput = () => { r.data = d.value; changed(false); };
-        const e = el('input'); e.type = 'text'; e.placeholder = 'exame (ex.: TSH)'; e.value = r.exame || ''; e.oninput = () => { r.exame = e.value; changed(false); };
-        const rs = el('input', 'xp-cr'); rs.type = 'text'; rs.placeholder = 'resultado'; rs.value = r.resultado || ''; rs.oninput = () => { r.resultado = rs.value; changed(false); };
+        const e = el('input'); e.type = 'text'; e.placeholder = 'exame'; e.value = r.exame || ''; e.oninput = () => { r.exame = e.value; changed(false); };
+        const rs = el('input', 'xp-cr'); rs.type = 'text'; rs.placeholder = 'resultado ⏎'; rs.value = r.resultado || ''; rs.oninput = () => { r.resultado = rs.value; limpaIa(); changed(false); };
+        rs.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); rs.blur(); changed(true); } };
+        const ok = el('button', 'xp-mini', 'normal'); ok.type = 'button'; ok.title = 'Resultado: sem alterações'; ok.onclick = () => { r.resultado = 'sem alterações'; changed(true); };
         const x = el('button', 'xp-mini', '×'); x.type = 'button'; x.title = 'Remover'; x.onclick = () => { st.compl.splice(i, 1); changed(true); };
-        row.append(ck, d, e, rs, x); list.appendChild(row);
+        const al = el('button', 'xp-mini xp-altbtn' + (r.alt ? ' on' : ''), 'alterado'); al.type = 'button'; al.title = 'Destaca o exame no texto (negrito no Hub)';
+        al.onclick = () => { r.alt = !r.alt; limpaIa(); changed(true); };
+        row.append(ck, d, e, rs, ok, al, x); list.appendChild(row);
+        if (_ui.focoCompl === i) row._foco = rs;
       });
+      const alvo = [...list.children].map(r => r._foco).find(Boolean); if (alvo) alvo.focus();
+      _ui.focoCompl = null;
       if (!st.compl.length) list.appendChild(el('div', 'xp-tag', 'Nenhum exame registrado.'));
     });
     root.appendChild(card);
@@ -501,7 +626,7 @@ function montar(root, st, onChange, opts){
 }
 function repintar(){ _ui.paint.forEach(f => f()); }
 
-return { SECTIONS, FISICO, VITAIS, novoEstado, normalizar, montar, repintar, tudoNormal, limparTudo,
+return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstado, normalizar, montar, repintar, tudoNormal, limparTudo,
          textoPsiquico, textoFisico, textoCompl, textoModalidade, sectionText, imc,
          util:{ listJoin, cap, sentence, freeText } };
 })();
@@ -528,8 +653,11 @@ function render(){
     if (comp) blocos.push((prefs.format === 'topicos' ? 'Exames complementares: ' : '') + comp);
   }
   const txt = prefs.format === 'topicos' ? blocos.join('\n') : (prefs.titulo ? blocos.join('\n\n') : blocos.join(' '));
-  document.getElementById('out').textContent = txt;
-  document.getElementById('count').textContent = txt.length.toLocaleString('pt-BR') + ' caracteres';
+  // "§" (quebra de campo para o SIASS) não aparece no texto copiado; vai só para a divisão
+  const limpo = txt.replace(/[ \t]*§\.?[ \t]*/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
+  document.getElementById('out').textContent = limpo;
+  document.getElementById('count').textContent = limpo.length.toLocaleString('pt-BR') + ' caracteres';
+  if (typeof sEstado !== 'undefined') { sEstado.textoExame = txt; siassRender(); }
 }
 
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
@@ -557,6 +685,116 @@ document.getElementById('allNormal').onclick = () => { EXPSI.tudoNormal(st); EXP
 document.getElementById('clearAll').onclick = () => { EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); };
 document.getElementById('copy').onclick = copy;
 document.getElementById('fab').onclick = copy;
+
+/* ════════════════════════════════════════════════════════════════════════
+   DIVISÃO PARA O SIASS (funções do divisor-texto, integradas)
+   Texto = antes + exame + depois. Quebras forçadas: "§" em qualquer ponto ou uma linha só
+   com "//" (as caixas "começa em novo campo" inserem a quebra sozinhas). Cada trecho é
+   dividido pelo limite do bloco (régua) sem cortar palavra; cada bloco vai para um campo.
+   ════════════════════════════════════════════════════════════════════════ */
+const SIASS_FIELDS = [
+  { v:'', l:'— não exportar —', lim:null },
+  { v:'descAnamnese', l:'Anamnese', lim:1200 },
+  { v:'descEvolucaoAnamnese', l:'Evolução da Anamnese', lim:1200 },
+  { v:'descExameFisico', l:'Exame Físico / Clínico', lim:600 },
+  { v:'resultadoExame', l:'Resultado do Exame', lim:600 },
+  { v:'observacoesExame', l:'Observações Adicionais', lim:600 },
+  { v:'descricaoTerapeutica', l:'Terapêutica Instituída', lim:600 },
+];
+// Campo padrão pela ORIGEM do trecho (o médico pode trocar campo e limite em cada bloco).
+const SIASS_SEQ = { antes:['descAnamnese','descEvolucaoAnamnese','observacoesExame'], exame:['descExameFisico','resultadoExame','observacoesExame'], depois:['descricaoTerapeutica','observacoesExame'] };
+const SIASS_QUEBRA = /\s*(?:§\.?|(?:^|\n)[ \t]*\/\/[ \t]*(?=\n|$))\s*/g;
+const sEstado = { tam:[], campo:[], textoExame:'', ult:[] };
+const sLimDe = v => { const f = SIASS_FIELDS.find(x => x.v === v); return f && f.lim ? f.lim : 600; };
+function sCampo(i){ return sEstado.campo[i] != null ? sEstado.campo[i] : ((sEstado.ult[i] || {}).padrao || ''); }
+function sTam(i){ return sEstado.tam[i] != null ? sEstado.tam[i] : sLimDe(sCampo(i)) - 4; }
+// → [{txt, forcada, origem, padrao}] ; quebra cada trecho no limite do campo do bloco, sem cortar palavra
+function sBlocos(){
+  const antes = document.getElementById('sTxtAntes').value.trim(), depois = document.getElementById('sTxtDepois').value.trim();
+  const ex = (sEstado.textoExame || '').trim();
+  const partes = [];
+  const add = (txt, origem, novoCampo) => {
+    txt.split(SIASS_QUEBRA).map(x => x.trim()).filter(Boolean).forEach((seg, k) => partes.push({ seg, origem, quebra: k > 0 || novoCampo }));
+  };
+  if (antes) add(antes, 'antes', false);
+  if (ex) add(ex, 'exame', !!antes && document.getElementById('sExNovo').checked);
+  if (depois) add(depois, 'depois', (!!antes || !!ex) && document.getElementById('sDepNovo').checked);
+  // sem quebra entre origens: o trecho continua no bloco anterior (junta com o texto)
+  const juntos = [];
+  partes.forEach(p => { const u = juntos[juntos.length - 1]; if (u && !p.quebra) u.seg += '\n\n' + p.seg; else juntos.push(Object.assign({}, p)); });
+  const out = []; const nOrig = {};
+  juntos.forEach((p, k) => {
+    let t = p.seg, pos = 0, primeiro = true;
+    while (pos < t.length) {
+      const i = out.length, seq = SIASS_SEQ[p.origem], n = nOrig[p.origem] || 0;
+      const padrao = seq[Math.min(n, seq.length - 1)]; nOrig[p.origem] = n + 1;
+      sEstado.ult[i] = { padrao };
+      const size = sTam(i), end = pos + size;
+      let cut;
+      if (end >= t.length) cut = t.length;
+      else { cut = end; if (!/\s/.test(t[end])) { let j = end - 1; while (j > pos && !/\s/.test(t[j])) j--; if (j > pos) cut = j; } }
+      out.push({ txt: t.slice(pos, cut).trim(), forcada: k > 0 && primeiro, origem: p.origem, padrao });
+      pos = cut; while (pos < t.length && /\s/.test(t[pos])) pos++; primeiro = false;
+    }
+  });
+  const ret = document.getElementById('sReticencias').checked;
+  return out.filter(b => b.txt).map((b, i, arr) => Object.assign(b, { txt: ret ? (i > 0 && !b.forcada ? '...' : '') + b.txt + (i < arr.length - 1 && !arr[i + 1].forcada ? '...' : '') : b.txt }));
+}
+function sBookmarklet(data, label){
+  function siassFill(){
+    var DATA = '__DATA__', LABEL = '__LABEL__', filled = 0, errors = [];
+    DATA.forEach(function(item){
+      if (!item.field || !item.text) return;
+      var el = document.querySelector('[name="' + item.field + '"]');
+      if (!el) { errors.push(item.field); return; }
+      el.value = item.text;
+      ['input','change','blur'].forEach(function(ev){ el.dispatchEvent(new Event(ev, { bubbles:true })); });
+      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles:true })); filled++;
+    });
+    var bad = errors.length > 0;
+    var msg = filled > 0 ? '\u2713 ' + LABEL + ': ' + filled + ' campo(s) preenchido(s). Revise e clique Gravar.' : '\u26a0 Nenhum campo encontrado. Verifique se o formul\u00e1rio est\u00e1 aberto.';
+    if (bad) msg += '<br><strong>\u26a0 N\u00e3o encontrado:</strong> ' + errors.join(', ');
+    var t = document.createElement('div'); t.innerHTML = msg;
+    t.style.cssText = ['position:fixed','top:16px','right:16px','background:' + (bad ? '#b45309' : '#1a5c4a'),'color:#fff','padding:12px 20px','border-radius:8px','font-size:14px','z-index:2147483647','font-family:-apple-system,system-ui,sans-serif','box-shadow:0 4px 20px rgba(0,0,0,.2)','max-width:340px','line-height:1.4'].join(';');
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 400); }, bad ? 8000 : 4000);
+  }
+  let src = siassFill.toString().replace("'__DATA__'", JSON.stringify(data)).replace("'__LABEL__'", JSON.stringify(label));
+  return 'javascript:' + encodeURIComponent('(' + src + ')()');
+}
+const sEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function siassRender(){
+  const bl = sBlocos(); const box = document.getElementById('sBlocos'); const st = document.getElementById('sStats');
+  if (!bl.length) { box.innerHTML = '<div class="lbl">Sem texto ainda.</div>'; document.getElementById('sBms').innerHTML = ''; st.textContent = ''; return; }
+  const tot = bl.reduce((a, b) => a + b.txt.length, 0);
+  st.textContent = bl.length + ' bloco' + (bl.length > 1 ? 's' : '') + ' · ' + tot.toLocaleString('pt-BR') + ' caracteres';
+  box.innerHTML = bl.map((b, i) => {
+    const cap = sTam(i), lim = sLimDe(sCampo(i)), over = sCampo(i) && b.txt.length > lim, pct = Math.min(100, Math.round(b.txt.length / cap * 100));
+    const opts = SIASS_FIELDS.map(f => '<option value="' + f.v + '"' + (f.v === sCampo(i) ? ' selected' : '') + '>' + f.l + (f.lim ? ' (' + f.lim + ')' : '') + '</option>').join('');
+    return '<div class="sb"><div class="sb-hd"><b>Bloco ' + (i + 1) + '</b><span class="lbl">' + ({antes:'texto anterior',exame:'exame',depois:'texto posterior'})[b.origem] + '</span>' + (b.forcada ? '<span class="sb-forcada">novo campo</span>' : '') +
+      '<span class="sb-bar' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></span><span>' + b.txt.length + ' / ' + cap + '</span>' +
+      '<button class="mini" data-scopy="' + i + '">Copiar</button></div>' +
+      '<div class="sb-row">Limite <input type="range" min="100" max="3000" step="10" value="' + cap + '" data-stam="' + i + '"><span>' + cap + '</span></div>' +
+      '<div class="sb-row">🏥 <select data-scampo="' + i + '">' + opts + '</select>' + (over ? '<span class="sb-warn">⚠ ' + b.txt.length + ' > ' + lim + '</span>' : '') + '</div>' +
+      '<div class="sb-body">' + sEsc(b.txt) + '</div></div>';
+  }).join('');
+  // bookmarklets: uma parte reúne blocos consecutivos até um campo se repetir (assim nenhum
+  // bookmarklet sobrescreve o que ele mesmo preencheu); preencha, grave e use a parte seguinte
+  const grupos = []; let g = null;
+  bl.forEach((b, i) => { const f = sCampo(i); if (!f) return;
+    if (!g || g.data.some(d => d.field === f)) { g = { label:'Parte ' + (grupos.length + 1), ini:i + 1, fim:i + 1, data:[] }; grupos.push(g); }
+    g.data.push({ field:f, text:b.txt }); g.fim = i + 1; });
+  grupos.forEach(x => { x.range = 'Bloco' + (x.ini === x.fim ? ' ' + x.ini : 's ' + x.ini + '–' + x.fim); });
+  document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
+}
+(function siassInit(){
+  ['sTxtAntes','sTxtDepois'].forEach(id => document.getElementById(id).addEventListener('input', siassRender));
+  ['sExNovo','sDepNovo','sReticencias'].forEach(id => document.getElementById(id).addEventListener('change', siassRender));
+  const box = document.getElementById('sBlocos');
+  box.addEventListener('input', e => { const i = e.target.dataset.stam; if (i != null) { sEstado.tam[+i] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; clearTimeout(sEstado.t); sEstado.t = setTimeout(siassRender, 120); } });
+  box.addEventListener('change', e => { const i = e.target.dataset.scampo; if (i != null) { sEstado.campo[+i] = e.target.value; sEstado.tam[+i] = null; siassRender(); } });
+  box.addEventListener('click', e => { const i = e.target.dataset.scopy; if (i == null) return; const b = sBlocos()[+i]; if (b) navigator.clipboard.writeText(b.txt).then(() => { e.target.textContent = '✓ Copiado'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1400); }); });
+})();
 
 EXPSI.tudoNormal(st);
 EXPSI.montar(document.getElementById('sections'), st, render, { psiquico:true, fisico:true, compl:true, cabecalho:true });
