@@ -701,14 +701,16 @@ const SIASS_FIELDS = [
   { v:'observacoesExame', l:'Observações Adicionais', lim:600 },
   { v:'descricaoTerapeutica', l:'Terapêutica Instituída', lim:600 },
 ];
-// Campo padrão pela ORIGEM do trecho (o médico pode trocar campo e limite em cada bloco).
-const SIASS_SEQ = { antes:['descAnamnese','descEvolucaoAnamnese','observacoesExame'], exame:['descExameFisico','resultadoExame','observacoesExame'], depois:['descricaoTerapeutica','observacoesExame'] };
+// Campo e limite pela POSIÇÃO do bloco (como no divisor-texto): 1 Anamnese, 2 Exame Físico,
+// 3 Resultado, 4 Observações (a 1ª tela do SIASS); depois alterna Resultado/Observações.
+// As quebras (§, // e as caixas "começa em novo campo") só fazem o trecho começar no bloco seguinte.
+const SIASS_DEF_FIELDS = ['descAnamnese','descExameFisico','resultadoExame','observacoesExame'];
 const SIASS_QUEBRA = /\s*(?:§\.?|(?:^|\n)[ \t]*\/\/[ \t]*(?=\n|$))\s*/g;
-const sEstado = { tam:[], campo:[], textoExame:'', ult:[] };
-const sLimDe = v => { const f = SIASS_FIELDS.find(x => x.v === v); return f && f.lim ? f.lim : 600; };
-function sCampo(i){ return sEstado.campo[i] != null ? sEstado.campo[i] : ((sEstado.ult[i] || {}).padrao || ''); }
-function sTam(i){ return sEstado.tam[i] != null ? sEstado.tam[i] : sLimDe(sCampo(i)) - 4; }
-// → [{txt, forcada, origem, padrao}] ; quebra cada trecho no limite do campo do bloco, sem cortar palavra
+const sEstado = { tam:[], campo:[], textoExame:'' };
+const sLimDe = v => { const f = SIASS_FIELDS.find(x => x.v === v); return f && f.lim ? f.lim : null; };
+function sCampo(i){ if (sEstado.campo[i] != null) return sEstado.campo[i]; return i < 4 ? SIASS_DEF_FIELDS[i] : ((i - 4) % 2 === 0 ? 'resultadoExame' : 'observacoesExame'); }
+function sTam(i){ return sEstado.tam[i] != null ? sEstado.tam[i] : (i === 0 ? 1196 : 592); }
+// → [{txt, forcada, origem}]
 function sBlocos(){
   const antes = document.getElementById('sTxtAntes').value.trim(), depois = document.getElementById('sTxtDepois').value.trim();
   const ex = (sEstado.textoExame || '').trim();
@@ -719,21 +721,17 @@ function sBlocos(){
   if (antes) add(antes, 'antes', false);
   if (ex) add(ex, 'exame', !!antes && document.getElementById('sExNovo').checked);
   if (depois) add(depois, 'depois', (!!antes || !!ex) && document.getElementById('sDepNovo').checked);
-  // sem quebra entre origens: o trecho continua no bloco anterior (junta com o texto)
   const juntos = [];
-  partes.forEach(p => { const u = juntos[juntos.length - 1]; if (u && !p.quebra) u.seg += '\n\n' + p.seg; else juntos.push(Object.assign({}, p)); });
-  const out = []; const nOrig = {};
+  partes.forEach(p => { const u = juntos[juntos.length - 1]; if (u && !p.quebra) u.seg += ' ' + p.seg; else juntos.push(Object.assign({}, p)); });
+  const out = [];
   juntos.forEach((p, k) => {
-    let t = p.seg, pos = 0, primeiro = true;
+    const t = p.seg; let pos = 0, primeiro = true;
     while (pos < t.length) {
-      const i = out.length, seq = SIASS_SEQ[p.origem], n = nOrig[p.origem] || 0;
-      const padrao = seq[Math.min(n, seq.length - 1)]; nOrig[p.origem] = n + 1;
-      sEstado.ult[i] = { padrao };
-      const size = sTam(i), end = pos + size;
+      const size = sTam(out.length), end = pos + size;
       let cut;
       if (end >= t.length) cut = t.length;
       else { cut = end; if (!/\s/.test(t[end])) { let j = end - 1; while (j > pos && !/\s/.test(t[j])) j--; if (j > pos) cut = j; } }
-      out.push({ txt: t.slice(pos, cut).trim(), forcada: k > 0 && primeiro, origem: p.origem, padrao });
+      out.push({ txt: t.slice(pos, cut).trim(), forcada: k > 0 && primeiro, origem: p.origem });
       pos = cut; while (pos < t.length && /\s/.test(t[pos])) pos++; primeiro = false;
     }
   });
@@ -769,7 +767,7 @@ function siassRender(){
   const tot = bl.reduce((a, b) => a + b.txt.length, 0);
   st.textContent = bl.length + ' bloco' + (bl.length > 1 ? 's' : '') + ' · ' + tot.toLocaleString('pt-BR') + ' caracteres';
   box.innerHTML = bl.map((b, i) => {
-    const cap = sTam(i), lim = sLimDe(sCampo(i)), over = sCampo(i) && b.txt.length > lim, pct = Math.min(100, Math.round(b.txt.length / cap * 100));
+    const cap = sTam(i), lim = sLimDe(sCampo(i)), over = !!lim && b.txt.length > lim, pct = Math.min(100, Math.round(b.txt.length / cap * 100));
     const opts = SIASS_FIELDS.map(f => '<option value="' + f.v + '"' + (f.v === sCampo(i) ? ' selected' : '') + '>' + f.l + (f.lim ? ' (' + f.lim + ')' : '') + '</option>').join('');
     return '<div class="sb"><div class="sb-hd"><b>Bloco ' + (i + 1) + '</b><span class="lbl">' + ({antes:'texto anterior',exame:'exame',depois:'texto posterior'})[b.origem] + '</span>' + (b.forcada ? '<span class="sb-forcada">novo campo</span>' : '') +
       '<span class="sb-bar' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></span><span>' + b.txt.length + ' / ' + cap + '</span>' +
@@ -778,13 +776,10 @@ function siassRender(){
       '<div class="sb-row">🏥 <select data-scampo="' + i + '">' + opts + '</select>' + (over ? '<span class="sb-warn">⚠ ' + b.txt.length + ' > ' + lim + '</span>' : '') + '</div>' +
       '<div class="sb-body">' + sEsc(b.txt) + '</div></div>';
   }).join('');
-  // bookmarklets: uma parte reúne blocos consecutivos até um campo se repetir (assim nenhum
-  // bookmarklet sobrescreve o que ele mesmo preencheu); preencha, grave e use a parte seguinte
-  const grupos = []; let g = null;
-  bl.forEach((b, i) => { const f = sCampo(i); if (!f) return;
-    if (!g || g.data.some(d => d.field === f)) { g = { label:'Parte ' + (grupos.length + 1), ini:i + 1, fim:i + 1, data:[] }; grupos.push(g); }
-    g.data.push({ field:f, text:b.txt }); g.fim = i + 1; });
-  grupos.forEach(x => { x.range = 'Bloco' + (x.ini === x.fim ? ' ' + x.ini : 's ' + x.ini + '–' + x.fim); });
+  // bookmarklets: Parte 1 = blocos 1–4 (primeira tela do SIASS); depois de dois em dois
+  const grupos = []; const pega = (a, z) => bl.slice(a, z).map((b, k) => ({ field:sCampo(a + k), text:b.txt })).filter(d => d.field);
+  { const d = pega(0, 4); if (d.length) grupos.push({ label:'Parte 1', range:'Blocos 1–' + Math.min(4, bl.length), data:d }); }
+  for (let a = 4, p = 2; a < bl.length; a += 2, p++) { const d = pega(a, a + 2); if (d.length) grupos.push({ label:'Parte ' + p, range:'Bloco' + (a + 2 <= bl.length ? 's ' + (a + 1) + '–' + (a + 2) : ' ' + (a + 1)), data:d }); }
   document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
 }
 (function siassInit(){
@@ -792,7 +787,7 @@ function siassRender(){
   ['sExNovo','sDepNovo','sReticencias'].forEach(id => document.getElementById(id).addEventListener('change', siassRender));
   const box = document.getElementById('sBlocos');
   box.addEventListener('input', e => { const i = e.target.dataset.stam; if (i != null) { sEstado.tam[+i] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; clearTimeout(sEstado.t); sEstado.t = setTimeout(siassRender, 120); } });
-  box.addEventListener('change', e => { const i = e.target.dataset.scampo; if (i != null) { sEstado.campo[+i] = e.target.value; sEstado.tam[+i] = null; siassRender(); } });
+  box.addEventListener('change', e => { const i = e.target.dataset.scampo; if (i != null) { sEstado.campo[+i] = e.target.value; siassRender(); } });
   box.addEventListener('click', e => { const i = e.target.dataset.scopy; if (i == null) return; const b = sBlocos()[+i]; if (b) navigator.clipboard.writeText(b.txt).then(() => { e.target.textContent = '✓ Copiado'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1400); }); });
 })();
 
