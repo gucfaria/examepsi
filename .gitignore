@@ -1,2 +1,13 @@
 publicar.log
 .DS_Store
+
+_backups/
+*.log
+*.command
+*.bak*
+~$*
+.claude/
+*[Dd]ocumentacao*
+*.xlsx
+*.docx
+*.rtf

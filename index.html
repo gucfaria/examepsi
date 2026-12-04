@@ -51,34 +51,6 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #fab{display:none}
-/* ── Divisão para o SIASS ── */
-.siass{max-width:1440px;margin:0 auto 40px;padding:0 20px}
-.siass-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.siass-head h2{font-size:15px;margin:0;color:#1a5c4a}
-.siass-in{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.siass-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500}
-.siass-in small{font-weight:400;color:var(--mute)}
-.siass-in textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;background:#fff}
-.siass-opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
-.siass-stats{font-size:12px;color:var(--mute);margin-bottom:8px}
-.siass-blocos{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
-.sb{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.sb-hd{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f6f5f0;border-bottom:1px solid var(--line);font-size:12px}
-.sb-hd b{font-size:11px;background:#e0f2ec;color:#1a5c4a;border-radius:99px;padding:2px 8px}
-.sb-bar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.sb-bar i{display:block;height:100%;background:#1a5c4a}
-.sb-bar.over i{background:#b45309}
-.sb-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mute)}
-.sb-row input[type=range]{flex:1}
-.sb-row select{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;color:#1a5c4a;background:#fff}
-.sb-warn{color:#b45309;background:#fef3c7;border-radius:4px;padding:1px 6px;white-space:nowrap}
-.sb-body{padding:8px 10px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;max-height:150px;overflow:auto}
-.sb-forcada{font-size:10.5px;color:#5c56b0;background:#eeecfc;border-radius:4px;padding:1px 6px}
-.siass-bm{margin-top:12px;border:1.5px dashed #a7d9c8;background:#e0f2ec;border-radius:12px;padding:12px}
-#sBms{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
-.bm-z{background:#fff;border:1px solid #a7d9c8;border-radius:10px;padding:10px 12px;font-size:12px}
-.bm-z p{margin:0 0 6px;color:var(--mute)}
-.bm-link{display:inline-block;background:#1a5c4a;color:#fff;text-decoration:none;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:500;cursor:grab}
-@media(max-width:960px){.siass-in{grid-template-columns:1fr}}
 
 @media(max-width:960px){
  main{grid-template-columns:1fr;padding:12px}
@@ -114,30 +86,6 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
     <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sem alteração</span><span><span class="dot" style="background:var(--alt)"></span>alterado</span><span>Clique de novo para desmarcar.</span></div>
   </aside>
 </main>
-<section class="siass" id="siass">
-  <div class="siass-head">
-    <h2>🏥 Divisão para o SIASS</h2>
-    <span class="lbl">Texto anterior + exame + texto posterior → blocos no limite de cada campo → bookmarklets que colam no formulário.</span>
-  </div>
-  <div class="siass-in">
-    <label><span>Texto antes do exame <small>anamnese / evolução (opcional)</small></span>
-      <textarea id="sTxtAntes" rows="4" placeholder="Cole aqui a anamnese ou evolução…"></textarea></label>
-    <label><span>Texto depois do exame <small>conduta / observações (opcional)</small></span>
-      <textarea id="sTxtDepois" rows="3" placeholder="Opcional…"></textarea></label>
-  </div>
-  <div class="siass-opts">
-    <label class="chk"><input type="checkbox" id="sExNovo" checked> Exame começa em novo campo</label>
-    <label class="chk"><input type="checkbox" id="sDepNovo" checked> Texto posterior começa em novo campo</label>
-    <label class="chk"><input type="checkbox" id="sReticencias"> Marcar continuação com “...”</label>
-    <span class="lbl">Quebra manual de campo: digite <b>//</b> separado por espaços ou numa linha própria (o “§” é tratado como texto normal).</span>
-  </div>
-  <div class="siass-stats" id="sStats"></div>
-  <div id="sBlocos" class="siass-blocos"></div>
-  <div class="siass-bm">
-    <div id="sBms"></div>
-    <p class="lbl">⟳ Os bookmarklets se atualizam a cada mudança. Arraste para a barra de favoritos e clique com o formulário do SIASS aberto. Nenhum bookmarklet envia o formulário — revise e clique em Gravar.</p>
-  </div>
-</section>
 <button class="btn primary" id="fab">Copiar texto</button>
 <div id="toast"></div>
 
@@ -659,11 +607,10 @@ function render(){
     if (comp) blocos.push((top ? 'Exames complementares: ' : '') + comp);
   }
   const txt = top ? blocos.join('\n') : (prefs.titulo !== 'nao' ? blocos.join('\n\n') : blocos.join(' '));
-  // "//" (quebra de campo para o SIASS) não aparece no texto copiado; vai só para a divisão
+  // "//" (marcador de quebra de campo usado na siass-pericia) não aparece no texto copiado
   const limpo = txt.replace(/(^|\s)\/\/\.?(?=\s|$)/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
   document.getElementById('out').textContent = limpo;
   document.getElementById('count').textContent = limpo.length.toLocaleString('pt-BR') + ' caracteres';
-  if (typeof sEstado !== 'undefined') { sEstado.textoExame = txt; siassRender(); }
 }
 
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
@@ -695,111 +642,6 @@ document.getElementById('clearAll').onclick = () => { EXPSI.limparTudo(st); st.c
 document.getElementById('copy').onclick = copy;
 document.getElementById('fab').onclick = copy;
 
-/* ════════════════════════════════════════════════════════════════════════
-   DIVISÃO PARA O SIASS (funções do divisor-texto, integradas)
-   Texto = antes + exame + depois. Quebra forçada: "//" como palavra isolada (entre espaços ou
-   numa linha própria) — nunca casa "https://"; "§" é texto comum (textos periciais) (as caixas "começa em novo campo" inserem a quebra sozinhas). Cada trecho é
-   dividido pelo limite do bloco (régua) sem cortar palavra; cada bloco vai para um campo.
-   ════════════════════════════════════════════════════════════════════════ */
-const SIASS_FIELDS = [
-  { v:'', l:'— não exportar —', lim:null },
-  { v:'descAnamnese', l:'Anamnese', lim:1200 },
-  // descEvolucaoAnamnese fica de fora: o campo existe no formulário (o bookmarklet colaria),
-  // mas não aparece na tela do SIASS — texto colado ali se perde.
-  { v:'descExameFisico', l:'Exame Físico / Clínico', lim:600 },
-  { v:'resultadoExame', l:'Resultado do Exame', lim:600 },
-  { v:'observacoesExame', l:'Observações Adicionais', lim:600 },
-  { v:'descricaoTerapeutica', l:'Terapêutica Instituída', lim:600 },
-];
-// Campo e limite pela POSIÇÃO do bloco (como no divisor-texto): 1 Anamnese, 2 Exame Físico,
-// 3 Resultado, 4 Observações (a 1ª tela do SIASS); depois alterna Resultado/Observações.
-// As quebras (// e as caixas "começa em novo campo") só fazem o trecho começar no bloco seguinte.
-const SIASS_DEF_FIELDS = ['descAnamnese','descExameFisico','resultadoExame','observacoesExame'];
-const SIASS_QUEBRA = /(?:^|\s+)\/\/\.?(?=\s|$)\s*/g;
-const sEstado = { tam:[], campo:[], textoExame:'' };
-const sLimDe = v => { const f = SIASS_FIELDS.find(x => x.v === v); return f && f.lim ? f.lim : null; };
-function sCampo(i){ if (sEstado.campo[i] != null) return sEstado.campo[i]; return i < 4 ? SIASS_DEF_FIELDS[i] : ((i - 4) % 2 === 0 ? 'resultadoExame' : 'observacoesExame'); }
-function sTam(i){ return sEstado.tam[i] != null ? sEstado.tam[i] : (i === 0 ? 1196 : 592); }
-// → [{txt, forcada, origem}]
-function sBlocos(){
-  const antes = document.getElementById('sTxtAntes').value.trim(), depois = document.getElementById('sTxtDepois').value.trim();
-  const ex = (sEstado.textoExame || '').trim();
-  const partes = [];
-  const add = (txt, origem, novoCampo) => {
-    txt.split(SIASS_QUEBRA).map(x => x.trim()).filter(Boolean).forEach((seg, k) => partes.push({ seg, origem, quebra: k > 0 || novoCampo }));
-  };
-  if (antes) add(antes, 'antes', false);
-  if (ex) add(ex, 'exame', !!antes && document.getElementById('sExNovo').checked);
-  if (depois) add(depois, 'depois', (!!antes || !!ex) && document.getElementById('sDepNovo').checked);
-  const juntos = [];
-  partes.forEach(p => { const u = juntos[juntos.length - 1]; if (u && !p.quebra) u.seg += ' ' + p.seg; else juntos.push(Object.assign({}, p)); });
-  const out = [];
-  juntos.forEach((p, k) => {
-    const t = p.seg; let pos = 0, primeiro = true;
-    while (pos < t.length) {
-      const size = sTam(out.length), end = pos + size;
-      let cut;
-      if (end >= t.length) cut = t.length;
-      else { cut = end; if (!/\s/.test(t[end])) { let j = end - 1; while (j > pos && !/\s/.test(t[j])) j--; if (j > pos) cut = j; } }
-      out.push({ txt: t.slice(pos, cut).trim(), forcada: k > 0 && primeiro, origem: p.origem });
-      pos = cut; while (pos < t.length && /\s/.test(t[pos])) pos++; primeiro = false;
-    }
-  });
-  const ret = document.getElementById('sReticencias').checked;
-  return out.filter(b => b.txt).map((b, i, arr) => Object.assign(b, { txt: ret ? (i > 0 && !b.forcada ? '...' : '') + b.txt + (i < arr.length - 1 && !arr[i + 1].forcada ? '...' : '') : b.txt }));
-}
-function sBookmarklet(data, label){
-  function siassFill(){
-    var DATA = '__DATA__', LABEL = '__LABEL__', filled = 0, errors = [];
-    DATA.forEach(function(item){
-      if (!item.field || !item.text) return;
-      var el = document.querySelector('[name="' + item.field + '"]');
-      if (!el) { errors.push(item.field); return; }
-      el.value = item.text;
-      ['input','change','blur'].forEach(function(ev){ el.dispatchEvent(new Event(ev, { bubbles:true })); });
-      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles:true })); filled++;
-    });
-    var bad = errors.length > 0;
-    var msg = filled > 0 ? '\u2713 ' + LABEL + ': ' + filled + ' campo(s) preenchido(s). Revise e clique Gravar.' : '\u26a0 Nenhum campo encontrado. Verifique se o formul\u00e1rio est\u00e1 aberto.';
-    if (bad) msg += '<br><strong>\u26a0 N\u00e3o encontrado:</strong> ' + errors.join(', ');
-    var t = document.createElement('div'); t.innerHTML = msg;
-    t.style.cssText = ['position:fixed','top:16px','right:16px','background:' + (bad ? '#b45309' : '#1a5c4a'),'color:#fff','padding:12px 20px','border-radius:8px','font-size:14px','z-index:2147483647','font-family:-apple-system,system-ui,sans-serif','box-shadow:0 4px 20px rgba(0,0,0,.2)','max-width:340px','line-height:1.4'].join(';');
-    document.body.appendChild(t);
-    setTimeout(function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 400); }, bad ? 8000 : 4000);
-  }
-  let src = siassFill.toString().replace("'__DATA__'", JSON.stringify(data)).replace("'__LABEL__'", JSON.stringify(label));
-  return 'javascript:' + encodeURIComponent('(' + src + ')()');
-}
-const sEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function siassRender(){
-  const bl = sBlocos(); const box = document.getElementById('sBlocos'); const st = document.getElementById('sStats');
-  if (!bl.length) { box.innerHTML = '<div class="lbl">Sem texto ainda.</div>'; document.getElementById('sBms').innerHTML = ''; st.textContent = ''; return; }
-  const tot = bl.reduce((a, b) => a + b.txt.length, 0);
-  st.textContent = bl.length + ' bloco' + (bl.length > 1 ? 's' : '') + ' · ' + tot.toLocaleString('pt-BR') + ' caracteres';
-  box.innerHTML = bl.map((b, i) => {
-    const cap = sTam(i), lim = sLimDe(sCampo(i)), over = !!lim && b.txt.length > lim, pct = Math.min(100, Math.round(b.txt.length / cap * 100));
-    const opts = SIASS_FIELDS.map(f => '<option value="' + f.v + '"' + (f.v === sCampo(i) ? ' selected' : '') + '>' + f.l + (f.lim ? ' (' + f.lim + ')' : '') + '</option>').join('');
-    return '<div class="sb"><div class="sb-hd"><b>Bloco ' + (i + 1) + '</b><span class="lbl">' + ({antes:'texto anterior',exame:'exame',depois:'texto posterior'})[b.origem] + '</span>' + (b.forcada ? '<span class="sb-forcada">novo campo</span>' : '') +
-      '<span class="sb-bar' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></span><span>' + b.txt.length + ' / ' + cap + '</span>' +
-      '<button class="mini" data-scopy="' + i + '">Copiar</button></div>' +
-      '<div class="sb-row">Limite <input type="range" min="100" max="3000" step="10" value="' + cap + '" data-stam="' + i + '"><span>' + cap + '</span></div>' +
-      '<div class="sb-row">🏥 <select data-scampo="' + i + '">' + opts + '</select>' + (over ? '<span class="sb-warn">⚠ ' + b.txt.length + ' > ' + lim + '</span>' : '') + '</div>' +
-      '<div class="sb-body">' + sEsc(b.txt) + '</div></div>';
-  }).join('');
-  // bookmarklets: Parte 1 = blocos 1–4 (primeira tela do SIASS); depois de dois em dois
-  const grupos = []; const pega = (a, z) => bl.slice(a, z).map((b, k) => ({ field:sCampo(a + k), text:b.txt })).filter(d => d.field);
-  { const d = pega(0, 4); if (d.length) grupos.push({ label:'Parte 1', range:'Blocos 1–' + Math.min(4, bl.length), data:d }); }
-  for (let a = 4, p = 2; a < bl.length; a += 2, p++) { const d = pega(a, a + 2); if (d.length) grupos.push({ label:'Parte ' + p, range:'Bloco' + (a + 2 <= bl.length ? 's ' + (a + 1) + '–' + (a + 2) : ' ' + (a + 1)), data:d }); }
-  document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
-}
-(function siassInit(){
-  ['sTxtAntes','sTxtDepois'].forEach(id => document.getElementById(id).addEventListener('input', siassRender));
-  ['sExNovo','sDepNovo','sReticencias'].forEach(id => document.getElementById(id).addEventListener('change', siassRender));
-  const box = document.getElementById('sBlocos');
-  box.addEventListener('input', e => { const i = e.target.dataset.stam; if (i != null) { sEstado.tam[+i] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; clearTimeout(sEstado.t); sEstado.t = setTimeout(siassRender, 120); } });
-  box.addEventListener('change', e => { const i = e.target.dataset.scampo; if (i != null) { sEstado.campo[+i] = e.target.value; siassRender(); } });
-  box.addEventListener('click', e => { const i = e.target.dataset.scopy; if (i == null) return; const b = sBlocos()[+i]; if (b) navigator.clipboard.writeText(b.txt).then(() => { e.target.textContent = '✓ Copiado'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1400); }); });
-})();
 
 EXPSI.tudoNormal(st);
 EXPSI.montar(document.getElementById('sections'), st, render, { psiquico:true, fisico:true, compl:true, cabecalho:true });
